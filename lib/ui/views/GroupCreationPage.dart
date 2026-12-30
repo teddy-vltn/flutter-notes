@@ -191,7 +191,7 @@ class _GroupCreationPageState extends State<GroupCreationPage> {
                 border: InputBorder.none,
                 hintText: 'Name',
               ),
-              style: Theme.of(context).textTheme.headline5,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             TextField(
               controller: _descriptionController,
@@ -199,7 +199,7 @@ class _GroupCreationPageState extends State<GroupCreationPage> {
                 border: InputBorder.none,
                 hintText: 'Description',
               ),
-              style: Theme.of(context).textTheme.bodyText1,
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
             // icon picker

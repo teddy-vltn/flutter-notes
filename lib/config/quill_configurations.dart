@@ -14,7 +14,6 @@ class QuillConfigurations {
   static QuillEditorConfigurations getEditorConfigurations({required QuillController controller}) {
     return QuillEditorConfigurations(
       controller: controller,
-      readOnly: false,
       sharedConfigurations: const QuillSharedConfigurations(
         locale: Locale('fr'),
       ),
