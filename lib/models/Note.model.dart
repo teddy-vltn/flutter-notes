@@ -1,4 +1,5 @@
 import 'package:blog/models/Group.model.dart';
+import 'package:blog/utils/quill_text_helper.dart';
 import 'package:flutter/material.dart';
 
 const int MAX_PREVIEW_LENGTH = 250;
@@ -14,7 +15,7 @@ class Note {
   final DateTime? createdAt = DateTime.now();
 
   List<Group> groups = [];
-  
+
   Color color = Colors.black;
 
   Note({
@@ -22,39 +23,40 @@ class Note {
     this.description = 'Basic Note',
     this.content = '',
     this.color = Colors.black,
-  }) : groups = [], title = title.length > MAX_TITLE_LENGTH ? '${title.substring(0, MAX_TITLE_LENGTH)}...' : title;
-  
+  })  : groups = [],
+        title = title.length > MAX_TITLE_LENGTH
+            ? '${title.substring(0, MAX_TITLE_LENGTH)}...'
+            : title;
 
   String get preview {
+    final String plainContent = QuillTextHelper.extractPlainText(content);
 
-    // check if the content has new line character and count it
     int newLineCount = 0;
-    for (int i = 0; i < content.length; i++) {
-      if (content[i] == '\n') {
+    for (int i = 0; i < plainContent.length; i++) {
+      if (plainContent[i] == '\n') {
         newLineCount++;
       }
     }
 
-    // if the content has new line character, we will only show the first 3 lines
     if (newLineCount > MAXIMUM_PREVIEW_NEW_LINE) {
-      String preview = '';
-      int newLineCount = 0;
-      for (int i = 0; i < content.length; i++) {
-        if (content[i] == '\n') {
-          newLineCount++;
+      String previewText = '';
+      int count = 0;
+      for (int i = 0; i < plainContent.length; i++) {
+        if (plainContent[i] == '\n') {
+          count++;
         }
-        if (newLineCount == MAXIMUM_PREVIEW_NEW_LINE) {
+        if (count == MAXIMUM_PREVIEW_NEW_LINE) {
           break;
         }
-        preview += content[i];
+        previewText += plainContent[i];
       }
-      return '$preview...';
+      return '$previewText...';
     }
 
-    if (content.length > MAX_PREVIEW_LENGTH) {
-      return '${content.substring(0, MAX_PREVIEW_LENGTH)}...';
+    if (plainContent.length > MAX_PREVIEW_LENGTH) {
+      return '${plainContent.substring(0, MAX_PREVIEW_LENGTH)}...';
     }
-    return content;
+    return plainContent;
   }
 
   void addGroup(Group group) {
@@ -79,7 +81,8 @@ class Note {
 
     if (json['groups'] != null) {
       final List<dynamic> jsonData = json['groups'];
-      final List<Group> loadedGroups = jsonData.map((jsonItem) => Group.fromJson(jsonItem)).toList();
+      final List<Group> loadedGroups =
+          jsonData.map((jsonItem) => Group.fromJson(jsonItem)).toList();
       note.setGroup(loadedGroups);
     }
 
@@ -91,9 +94,8 @@ class Note {
       'title': title,
       'description': description,
       'content': content,
-      'color': color.value, // Convert the Color object to an integer
+      'color': color.value,
       'groups': groups.map((group) => group.toJson()).toList(),
     };
   }
-
 }
